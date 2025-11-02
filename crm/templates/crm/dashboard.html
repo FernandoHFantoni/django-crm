@@ -1,0 +1,112 @@
+{% extends 'crm/base.html' %}
+
+{% block title %}Dashboard - CRM System{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 2rem; color: #2c3e50;">Dashboard</h1>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>{{ total_customers }}</h3>
+        <p>Total Customers</p>
+    </div>
+    <div class="stat-card">
+        <h3>{{ active_customers }}</h3>
+        <p>Active Customers</p>
+    </div>
+    <div class="stat-card">
+        <h3>{{ total_leads }}</h3>
+        <p>Total Leads</p>
+    </div>
+    <div class="stat-card">
+        <h3>{{ new_leads }}</h3>
+        <p>New Leads</p>
+    </div>
+    <div class="stat-card">
+        <h3>{{ total_deals }}</h3>
+        <p>Total Deals</p>
+    </div>
+    <div class="stat-card">
+        <h3>${{ total_deal_value|floatformat:2 }}</h3>
+        <p>Total Deal Value</p>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Recent Activities</h2>
+    {% if recent_activities %}
+    <table>
+        <thead>
+            <tr>
+                <th>Type</th>
+                <th>Subject</th>
+                <th>Assigned To</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for activity in recent_activities %}
+            <tr>
+                <td>{{ activity.get_activity_type_display }}</td>
+                <td>{{ activity.subject }}</td>
+                <td>{{ activity.assigned_to|default:"Unassigned" }}</td>
+                <td>{{ activity.created_at|date:"M d, Y" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No recent activities.</p>
+    {% endif %}
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+    <div class="card">
+        <h2>Recent Customers</h2>
+        {% if recent_customers %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for customer in recent_customers %}
+                <tr>
+                    <td><a href="{% url 'customer_detail' customer.pk %}">{{ customer.name }}</a></td>
+                    <td><span class="badge badge-{{ customer.status }}">{{ customer.get_status_display }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No customers yet.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2>Recent Leads</h2>
+        {% if recent_leads %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for lead in recent_leads %}
+                <tr>
+                    <td><a href="{% url 'lead_detail' lead.pk %}">{{ lead.first_name }} {{ lead.last_name }}</a></td>
+                    <td><span class="badge badge-{{ lead.status }}">{{ lead.get_status_display }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No leads yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

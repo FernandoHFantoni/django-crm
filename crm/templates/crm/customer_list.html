@@ -1,0 +1,40 @@
+{% extends 'crm/base.html' %}
+
+{% block title %}Customers - CRM System{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 2rem; color: #2c3e50;">Customers</h1>
+
+<div class="card">
+    {% if customers %}
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>City</th>
+                <th>Status</th>
+                <th>Assigned To</th>
+                <th>Created</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for customer in customers %}
+            <tr>
+                <td><a href="{% url 'customer_detail' customer.pk %}" class="btn" style="padding: 0.25rem 0.75rem; font-size: 0.9rem;">{{ customer.name }}</a></td>
+                <td>{{ customer.email|default:"-" }}</td>
+                <td>{{ customer.phone|default:"-" }}</td>
+                <td>{{ customer.city|default:"-" }}</td>
+                <td><span class="badge badge-{{ customer.status }}">{{ customer.get_status_display }}</span></td>
+                <td>{{ customer.assigned_to|default:"Unassigned" }}</td>
+                <td>{{ customer.created_at|date:"M d, Y" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No customers found. Add customers through the <a href="/admin/crm/customer/add/" class="btn">admin panel</a>.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends 'crm/base.html' %}
+
+{% block title %}{{ customer.name }} - CRM System{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 2rem; color: #2c3e50;">{{ customer.name }}</h1>
+
+<div class="card">
+    <h2>Customer Information</h2>
+    <table>
+        <tr>
+            <th style="width: 200px;">Email</th>
+            <td>{{ customer.email|default:"-" }}</td>
+        </tr>
+        <tr>
+            <th>Phone</th>
+            <td>{{ customer.phone|default:"-" }}</td>
+        </tr>
+        <tr>
+            <th>Website</th>
+            <td>{% if customer.website %}<a href="{{ customer.website }}" target="_blank">{{ customer.website }}</a>{% else %}-{% endif %}</td>
+        </tr>
+        <tr>
+            <th>Industry</th>
+            <td>{{ customer.industry|default:"-" }}</td>
+        </tr>
+        <tr>
+            <th>Status</th>
+            <td><span class="badge badge-{{ customer.status }}">{{ customer.get_status_display }}</span></td>
+        </tr>
+        <tr>
+            <th>Address</th>
+            <td>{{ customer.address|default:"-" }}</td>
+        </tr>
+        <tr>
+            <th>City</th>
+            <td>{{ customer.city|default:"-" }}</td>
+        </tr>
+        <tr>
+            <th>Assigned To</th>
+            <td>{{ customer.assigned_to|default:"Unassigned" }}</td>
+        </tr>
+    </table>
+</div>
+
+<div class="card">
+    <h2>Contacts ({{ contacts.count }})</h2>
+    {% if contacts %}
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Position</th>
+                <th>Primary</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for contact in contacts %}
+            <tr>
+                <td>{{ contact.full_name }}</td>
+                <td>{{ contact.email }}</td>
+                <td>{{ contact.phone|default:"-" }}</td>
+                <td>{{ contact.position|default:"-" }}</td>
+                <td>{% if contact.is_primary %}Yes{% else %}No{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No contacts found.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Deals ({{ deals.count }})</h2>
+    {% if deals %}
+    <table>
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Value</th>
+                <th>Stage</th>
+                <th>Probability</th>
+                <th>Expected Close</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for deal in deals %}
+            <tr>
+                <td><a href="{% url 'deal_detail' deal.pk %}">{{ deal.title }}</a></td>
+                <td>${{ deal.value }}</td>
+                <td>{{ deal.get_stage_display }}</td>
+                <td>{{ deal.probability }}%</td>
+                <td>{{ deal.expected_close_date|default:"-" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No deals found.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Recent Activities ({{ activities.count }})</h2>
+    {% if activities %}
+    <table>
+        <thead>
+            <tr>
+                <th>Type</th>
+                <th>Subject</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for activity in activities %}
+            <tr>
+                <td>{{ activity.get_activity_type_display }}</td>
+                <td>{{ activity.subject }}</td>
+                <td>{{ activity.created_at|date:"M d, Y H:i" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No activities found.</p>
+    {% endif %}
+</div>
+{% endblock %}

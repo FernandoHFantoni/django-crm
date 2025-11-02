@@ -1,0 +1,87 @@
+{% extends 'crm/base.html' %}
+
+{% block title %}{{ deal.title }} - CRM System{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 2rem; color: #2c3e50;">{{ deal.title }}</h1>
+
+<div class="card">
+    <h2>Deal Information</h2>
+    <table>
+        <tr>
+            <th style="width: 200px;">Customer</th>
+            <td><a href="{% url 'customer_detail' deal.customer.pk %}">{{ deal.customer.name }}</a></td>
+        </tr>
+        <tr>
+            <th>Value</th>
+            <td>${{ deal.value }}</td>
+        </tr>
+        <tr>
+            <th>Stage</th>
+            <td>{{ deal.get_stage_display }}</td>
+        </tr>
+        <tr>
+            <th>Probability</th>
+            <td>{{ deal.probability }}%</td>
+        </tr>
+        <tr>
+            <th>Expected Close Date</th>
+            <td>{{ deal.expected_close_date|default:"-" }}</td>
+        </tr>
+        <tr>
+            <th>Description</th>
+            <td>{{ deal.description|default:"-" }}</td>
+        </tr>
+        <tr>
+            <th>Assigned To</th>
+            <td>{{ deal.assigned_to|default:"Unassigned" }}</td>
+        </tr>
+        <tr>
+            <th>Created</th>
+            <td>{{ deal.created_at|date:"M d, Y H:i" }}</td>
+        </tr>
+    </table>
+</div>
+
+<div class="card">
+    <h2>Activities ({{ activities.count }})</h2>
+    {% if activities %}
+    <table>
+        <thead>
+            <tr>
+                <th>Type</th>
+                <th>Subject</th>
+                <th>Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for activity in activities %}
+            <tr>
+                <td>{{ activity.get_activity_type_display }}</td>
+                <td>{{ activity.subject }}</td>
+                <td>{{ activity.created_at|date:"M d, Y H:i" }}</td>
+                <td>{% if activity.completed %}Completed{% else %}Pending{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No activities found.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Notes ({{ notes.count }})</h2>
+    {% if notes %}
+    {% for note in notes %}
+    <div style="margin-bottom: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 4px;">
+        <p>{{ note.content }}</p>
+        <small style="color: #7f8c8d;">By {{ note.created_by|default:"Unknown" }} on {{ note.created_at|date:"M d, Y H:i" }}</small>
+    </div>
+    {% endfor %}
+    {% else %}
+    <p>No notes found.</p>
+    {% endif %}
+</div>
+{% endblock %}

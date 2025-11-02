@@ -1,0 +1,42 @@
+{% extends 'crm/base.html' %}
+
+{% block title %}Leads - CRM System{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 2rem; color: #2c3e50;">Leads</h1>
+
+<div class="card">
+    {% if leads %}
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Company</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Status</th>
+                <th>Source</th>
+                <th>Assigned To</th>
+                <th>Created</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for lead in leads %}
+            <tr>
+                <td><a href="{% url 'lead_detail' lead.pk %}" class="btn" style="padding: 0.25rem 0.75rem; font-size: 0.9rem;">{{ lead.first_name }} {{ lead.last_name }}</a></td>
+                <td>{{ lead.company_name }}</td>
+                <td>{{ lead.email }}</td>
+                <td>{{ lead.phone|default:"-" }}</td>
+                <td><span class="badge badge-{{ lead.status }}">{{ lead.get_status_display }}</span></td>
+                <td>{{ lead.get_source_display }}</td>
+                <td>{{ lead.assigned_to|default:"Unassigned" }}</td>
+                <td>{{ lead.created_at|date:"M d, Y" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No leads found. Add leads through the <a href="/admin/crm/lead/add/" class="btn">admin panel</a>.</p>
+    {% endif %}
+</div>
+{% endblock %}

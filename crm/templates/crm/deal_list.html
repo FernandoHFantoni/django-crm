@@ -1,0 +1,42 @@
+{% extends 'crm/base.html' %}
+
+{% block title %}Deals - CRM System{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 2rem; color: #2c3e50;">Deals</h1>
+
+<div class="card">
+    {% if deals %}
+    <table>
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Customer</th>
+                <th>Value</th>
+                <th>Stage</th>
+                <th>Probability</th>
+                <th>Expected Close</th>
+                <th>Assigned To</th>
+                <th>Created</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for deal in deals %}
+            <tr>
+                <td><a href="{% url 'deal_detail' deal.pk %}" class="btn" style="padding: 0.25rem 0.75rem; font-size: 0.9rem;">{{ deal.title }}</a></td>
+                <td><a href="{% url 'customer_detail' deal.customer.pk %}">{{ deal.customer.name }}</a></td>
+                <td>${{ deal.value }}</td>
+                <td>{{ deal.get_stage_display }}</td>
+                <td>{{ deal.probability }}%</td>
+                <td>{{ deal.expected_close_date|default:"-" }}</td>
+                <td>{{ deal.assigned_to|default:"Unassigned" }}</td>
+                <td>{{ deal.created_at|date:"M d, Y" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No deals found. Add deals through the <a href="/admin/crm/deal/add/" class="btn">admin panel</a>.</p>
+    {% endif %}
+</div>
+{% endblock %}

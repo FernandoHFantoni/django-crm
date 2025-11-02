@@ -1,0 +1,44 @@
+{% extends 'crm/base.html' %}
+
+{% block title %}Activities - CRM System{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 2rem; color: #2c3e50;">Activities</h1>
+
+<div class="card">
+    {% if activities %}
+    <table>
+        <thead>
+            <tr>
+                <th>Type</th>
+                <th>Subject</th>
+                <th>Customer</th>
+                <th>Lead</th>
+                <th>Deal</th>
+                <th>Assigned To</th>
+                <th>Due Date</th>
+                <th>Status</th>
+                <th>Created</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for activity in activities %}
+            <tr>
+                <td>{{ activity.get_activity_type_display }}</td>
+                <td>{{ activity.subject }}</td>
+                <td>{% if activity.customer %}<a href="{% url 'customer_detail' activity.customer.pk %}">{{ activity.customer.name }}</a>{% else %}-{% endif %}</td>
+                <td>{% if activity.lead %}<a href="{% url 'lead_detail' activity.lead.pk %}">{{ activity.lead.first_name }} {{ activity.lead.last_name }}</a>{% else %}-{% endif %}</td>
+                <td>{% if activity.deal %}<a href="{% url 'deal_detail' activity.deal.pk %}">{{ activity.deal.title }}</a>{% else %}-{% endif %}</td>
+                <td>{{ activity.assigned_to|default:"Unassigned" }}</td>
+                <td>{{ activity.due_date|default:"-" }}</td>
+                <td>{% if activity.completed %}<span class="badge badge-converted">Completed</span>{% else %}<span class="badge badge-new">Pending</span>{% endif %}</td>
+                <td>{{ activity.created_at|date:"M d, Y" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No activities found. Add activities through the <a href="/admin/crm/activity/add/" class="btn">admin panel</a>.</p>
+    {% endif %}
+</div>
+{% endblock %}
